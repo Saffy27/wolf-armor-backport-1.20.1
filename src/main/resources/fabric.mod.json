@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "wolf-armor-backport",
+	"version": "${version}",
+	"name": "Wolf Armor Backport",
+	"description": "This mod aims to backport the wolf armor from 1.20.5 into 1.20.1.",
+	"authors": [
+		"Saffy"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/wolf-armor-backport/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"saffy.wab.WolfArmorBackport"
+		],
+		"client": [
+			"saffy.wab.WolfArmorBackportClient"
+		],
+		"cardinal-components-entity": [
+			"saffy.wab.Component.ModComponents"
+		]
+
+	},
+	"custom": {
+		"cardinal-components": [
+			"wolf-armor-backport:wolf_armor"
+		]
+	},
+	"mixins": [
+		"wolf-armor-backport.mixins.json",
+		{
+			"config": "wolf-armor-backport.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.16.13",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

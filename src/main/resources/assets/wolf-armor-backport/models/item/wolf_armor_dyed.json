@@ -1,0 +1,7 @@
+{
+  "parent": "wolf-armor-backport:item/wolf_armor",
+  "textures": {
+    "layer0": "wolf-armor-backport:item/wolf_armor",
+    "layer1": "wolf-armor-backport:item/wolf_armor_overlay"
+  }
+}

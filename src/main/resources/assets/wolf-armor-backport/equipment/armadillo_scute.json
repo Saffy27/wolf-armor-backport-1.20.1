@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "wolf_body": [
+      {
+        "texture": "wolf-armor-backport:armadillo_scute"
+      },
+      {
+        "texture": "wolf-armor-backport:armadillo_scute_overlay"
+      }
+    ]
+  }
+}

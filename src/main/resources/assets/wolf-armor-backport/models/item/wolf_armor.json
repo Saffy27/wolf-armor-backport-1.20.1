@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "wolf-armor-backport:item/wolf_armor"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "wolf-armor-backport:dyed": 1
+      },
+      "model": "wolf-armor-backport:item/wolf_armor_dyed"
+    }
+  ]
+}

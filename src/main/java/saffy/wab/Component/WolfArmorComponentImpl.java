@@ -1,9 +1,11 @@
 package saffy.wab.Component;
 
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import saffy.wab.DamageTypeTags.ModDamageTypeTags;
 
 public class WolfArmorComponentImpl implements WolfArmorComponent {
     public final WolfEntity wolf;
@@ -76,5 +78,10 @@ public class WolfArmorComponentImpl implements WolfArmorComponent {
 
         tag.putInt("armorValue", this.armorValue);
 
+    }
+
+    @Override
+    public boolean canArmorAbsorb(DamageSource damageSource) {
+        return !damageSource.isIn(ModDamageTypeTags.BYPASSES_WOLF_ARMOR);
     }
 }

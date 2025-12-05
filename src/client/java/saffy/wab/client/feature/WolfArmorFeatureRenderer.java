@@ -3,7 +3,6 @@ package saffy.wab.client.feature;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import io.netty.util.Attribute;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -14,24 +13,17 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.WolfEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.AttributeContainer;
-import net.minecraft.entity.attribute.DefaultAttributeRegistry;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.DyeableItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.entity.passive.WolfEntity;
 
 import saffy.wab.Component.ModComponents;
 import saffy.wab.Component.WolfArmorComponent;
-import saffy.wab.Component.WolfArmorComponentImpl;
 import saffy.wab.Item.WolfArmorItem;
 import saffy.wab.client.model.WolfArmorModel;
 
@@ -45,43 +37,30 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntity, WolfEn
     private static final Identifier BASE_TEXTURE = new Identifier("wolf-armor-backport", "textures/entity/wolf/armadillo_scute.png");
     private static final Identifier OVERLAY_TEXTURE = new Identifier("wolf-armor-backport", "textures/entity/wolf/armadillo_scute_overlay.png");
     private final WolfArmorModel armorModel;
-    private WolfArmorComponent component;
     private DataTracker dataTracker;
     private static final TrackedData<Float> HEALTH = DataTracker.registerData(LivingEntity.class, TrackedDataHandlerRegistry.FLOAT);
 
     public enum Crack {
-        NONE(1.0F),
-        LOW(0.92F),
-        MEDIUM(0.69F),
-        HIGH(0.32F);
+        NONE,
+        LOW,
+        MEDIUM,
+        HIGH;
 
-        private static final List<Crack> VALUES;
-        private final float maxArmorHealthFraction;
-
-        Crack(float maxHealthFraction) {
-            this.maxArmorHealthFraction = maxHealthFraction;
-        }
-
-        public static Crack from(float healthFraction) {
-            for (Crack crack : VALUES) {
-                if (!(healthFraction < crack.maxArmorHealthFraction)) continue;
-                return crack;
-            }
+        public static Crack from(int durabilityLeft) {
+            if (durabilityLeft <= 20) return HIGH;
+            if (durabilityLeft <= 44) return MEDIUM;
+            if (durabilityLeft <= 60) return LOW;
             return NONE;
-        }
-
-        static {
-            VALUES = Stream.of(Crack.values()).sorted(Comparator.comparingDouble(crack -> crack.maxArmorHealthFraction)).collect(ImmutableList.toImmutableList());
         }
     }
 
     private static final Map<Crack, Identifier> DAMAGE_TO_TEXTURE = ImmutableMap.of(
             Crack.LOW,
-            new Identifier("assets/wolf-armor-backport/textures/entity/wolf/armadillo_scute_crackiness_low.png"),
+            new Identifier("wolf-armor-backport", "textures/entity/wolf/armadillo_scute_crackiness_low.png"),
             Crack.MEDIUM,
-            new Identifier("assets/wolf-armor-backport/textures/entity/wolf/armadillo_scute_crackiness_medium.png"),
+            new Identifier("wolf-armor-backport", "textures/entity/wolf/armadillo_scute_crackiness_medium.png"),
             Crack.HIGH,
-            new Identifier("assets/wolf-armor-backport/textures/entity/wolf/armadillo_scute_crackiness_high.png")
+            new Identifier("wolf-armor-backport", "textures/entity/wolf/armadillo_scute_crackiness_high.png")
     );
 
     public WolfArmorFeatureRenderer(FeatureRendererContext<WolfEntity, WolfEntityModel<WolfEntity>> context, ModelPart armorModelPart) {
@@ -94,17 +73,14 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntity, WolfEn
     public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
                        WolfEntity entity, float limbAngle, float limbDistance, float tickDelta,
                        float animationProgress, float headYaw, float headPitch) {
-
-        component = ModComponents.WOLF_ARMOR.get(entity);
-
-        if (component.getArmorType().isEmpty()) {
+        if (ModComponents.WOLF_ARMOR.get(entity).getArmorType().isEmpty()) {
             return;
         }
 
-        Identifier CRACKINESS_TEXTURE = DAMAGE_TO_TEXTURE.get(getCrackiness());
+        Identifier CRACKINESS_TEXTURE = DAMAGE_TO_TEXTURE.get(getCrackiness(entity));
+        //Identifier CRACKINESS_TEXTURE = BASE_TEXTURE;
 
-
-        Item item = component.getArmorType().getItem();
+        Item item = ModComponents.WOLF_ARMOR.get(entity).getArmorType().getItem();
         //System.out.println("Item class: " + item.getClass().getName());
         //System.out.println("Expected class: " + WolfArmorItem.class.getName());
         //System.out.println("Is instance: " + (item instanceof WolfArmorItem));
@@ -120,7 +96,7 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntity, WolfEn
                 float red;
                 float green;
                 float blue;
-                int color = armorItem.getColor(component.getArmorType());
+                int color = armorItem.getColor(ModComponents.WOLF_ARMOR.get(entity).getArmorType());
 
                 red = (color >> 16 & 0xFF) / 255.0F;
                 green = (color >> 8 & 0xFF) / 255.0F;
@@ -135,33 +111,36 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntity, WolfEn
                 //System.out.println((entity.getWorld().isClient ? "CLIENT" : "SERVER") + " itemStack: " + component.getArmorType().getCount() + " " + component.getArmorType().getItem());
 
                 // Render armor
-                VertexConsumer baseConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(BASE_TEXTURE));
+                VertexConsumer baseConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(BASE_TEXTURE));
                 this.armorModel.render(matrices, baseConsumer, light,
                         LivingEntityRenderer.getOverlay(entity, 0.0f), 1f, 1f, 1f, 1f);
-                if (component.getArmorType().getItem() instanceof DyeableItem dyeable && dyeable.hasColor(component.getArmorType())) {
-                    VertexConsumer overlayConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(OVERLAY_TEXTURE));
+                if (ModComponents.WOLF_ARMOR.get(entity).getArmorType().getItem() instanceof DyeableItem dyeable && dyeable.hasColor(ModComponents.WOLF_ARMOR.get(entity).getArmorType())) {
+                    VertexConsumer overlayConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(OVERLAY_TEXTURE));
                     this.armorModel.render(matrices, overlayConsumer, light,
                             LivingEntityRenderer.getOverlay(entity, 0.0f), red, green, blue, 1.0f);
-                    if (this.getCrackiness() != Crack.NONE) {
-                        VertexConsumer crackConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(CRACKINESS_TEXTURE));
-                        this.armorModel.render(matrices, crackConsumer, light,
-                                LivingEntityRenderer.getOverlay(entity, 0.0f), 1f, 1f, 1f, 1f);
-                    }
+                }
+                if (this.getCrackiness(entity) != Crack.NONE) {
+                    VertexConsumer crackConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(CRACKINESS_TEXTURE));
+                    this.armorModel.render(matrices, crackConsumer, light,
+                            LivingEntityRenderer.getOverlay(entity, 0.0f), 1f, 1f, 1f, 1f);
                 }
             }
         }
     }
 
-    public float getMaxDurability() {
-        return this.component.getArmorType().getMaxDamage();
-    }
+//    public float getMaxDurability() {
+//        return this.component.getArmorType().getMaxDamage();
+//    }
 
-    public float getCurrentDurability() {
-        return this.component.getArmorType().getMaxDamage() - this.component.getArmorType().getDamage();
-    }
+//    public float getCurrentDurability() {
+//        return this.component.getArmorType().getMaxDamage() - this.component.getArmorType().getDamage();
+//    }
 
-    public Crack getCrackiness() {
-        float durabilityFraction = getCurrentDurability() / getMaxDurability();
-        return Crack.from(durabilityFraction);
+    public Crack getCrackiness(WolfEntity entity) {
+        ItemStack armorStack = ModComponents.WOLF_ARMOR.get(entity).getArmorType();
+        if (armorStack.isEmpty()) return Crack.NONE;
+
+        int durabilityLeft = armorStack.getMaxDamage() - armorStack.getDamage();
+        return Crack.from(durabilityLeft);
     }
 }

@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 public enum ModArmorMaterials implements ArmorMaterial {
     ARMADILLO_SCUTE("armadillo_scute", 4, new int[] {3, 8, 6, 3}, 11
     , SoundEvents.ITEM_ARMOR_EQUIP_TURTLE, 0.0F, 0.0F, () -> Ingredient.ofItems(ModItems.ARMADILLO_SCUTE))
-    ;
+    ; // TODO: Change SoundEvents maybe? This might only affect player equipping which is impossible.
 
 
 
@@ -25,7 +25,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
     private final float knockbackResistance;
     private final Supplier<Ingredient> repairIngredient;
 
-    private static final int[] BASE_DURABILITY = { 11, 16, 15, 13};
+    private static final int[] BASE_DURABILITY = { 0, 16, 0, 0};
 
     ModArmorMaterials(String name, int durabilityMultiplier, int[] protectionAmounts, int enchantability, SoundEvent equipSound,
                       float toughness, float knockbackResistance, Supplier<Ingredient> repairIngredient) {

@@ -1,5 +1,6 @@
 package saffy.wab;
 
+import com.mojang.text2speech.Narrator;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -7,9 +8,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageTracker;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,14 +30,7 @@ import static net.minecraft.block.cauldron.CauldronBehavior.WATER_CAULDRON_BEHAV
 
 public class WolfArmorBackport implements ModInitializer {
 	public static final String MOD_ID = "wolf-armor-backport";
-
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-
-	// Variable to determine if UseEntityCallback was called more than once this tick.
-	private static final Set<UUID> interactedThisTick = new HashSet<>();
 
 	@Override
 	public void onInitialize()
@@ -44,13 +42,9 @@ public class WolfArmorBackport implements ModInitializer {
 		ModEvents.registerCallbacks();
 
 
-		LOGGER.info("ModItems Initialized!");
-		LOGGER.info("ModEvents Initialized!");
-		LOGGER.info("Hello Fabric world!");
+		LOGGER.info(MOD_ID + " ModItems Initialized!");
+		LOGGER.info(MOD_ID + " ModEvents Initialized!");
 
-		WATER_CAULDRON_BEHAVIOR.put(ModItems.WOLF_ARMOR, CLEAN_DYEABLE_ITEM);
-
-		// Make sure interactedThisTick gets cleared after every tick.
-		ServerTickEvents.END_SERVER_TICK.register(server -> interactedThisTick.clear());
+        WATER_CAULDRON_BEHAVIOR.put(ModItems.WOLF_ARMOR, CLEAN_DYEABLE_ITEM);
 	}
 }

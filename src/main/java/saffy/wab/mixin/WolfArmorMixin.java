@@ -1,4 +1,4 @@
-//package saffy.wab.mixin;
+//package saffy.wolf-armor-backport.mixin;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;

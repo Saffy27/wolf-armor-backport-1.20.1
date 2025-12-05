@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "X": {
+      "item": "wolf-armor-backport:armadillo_scute"
+    }
+  },
+  "pattern": [
+    "X  ",
+    "XXX",
+    "X X"
+  ],
+  "result": {
+    "count": 1,
+    "item": "wolf-armor-backport:wolf_armor"
+  }
+}

@@ -42,7 +42,7 @@ public class ModItems
     public static final Item WOLF_ARMOR = Registry.register(
             Registries.ITEM,
             new Identifier("wolf-armor-backport", "wolf_armor"),
-            new WolfArmorItem(new Item.Settings().maxCount(1))
+            new WolfArmorItem(ModArmorMaterials.ARMADILLO_SCUTE, ArmorItem.Type.CHESTPLATE, new Item.Settings().maxCount(1))
     );
 
     public static final Item ARMADILLO_SCUTE = Registry.register(
